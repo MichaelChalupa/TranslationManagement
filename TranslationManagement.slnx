@@ -8,6 +8,11 @@
     <File Path="readme.md" />
     <File Path="TranslationManagement.Api/Dockerfile" />
   </Folder>
+  <Folder Name="/src/">
+    <Project Path="TranslationManagement.Api/TranslationManagement.Api.csproj" />
+    <Project Path="TranslationManagement.Application/TranslationManagement.Application.csproj" Id="1cfb85f5-2f76-4d91-a44b-e00a1ecaee64" />
+    <Project Path="TranslationManagement.Domain/TranslationManagement.Domain.csproj" Id="ca1e3d43-7472-4c8f-b0b1-1e4761b07c0a" />
+    <Project Path="TranslationManagement.Infrastructure/TranslationManagement.Infrastructure.csproj" Id="e8f492b6-95b8-4800-9d81-b4aba86e5647" />
+  </Folder>
   <Project Path="External.ThirdParty.Services/External.ThirdParty.Services.csproj" />
-  <Project Path="TranslationManagement.Api/TranslationManagement.Api.csproj" />
 </Solution>
