@@ -16,10 +16,14 @@ public class TranslatorManagementController : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<TranslatorDto>>> GetTranslators(
+        [FromQuery] string name,
         [FromServices] GetTranslatorsHandler handler,
+        [FromServices] GetTranslatorsByNameHandler searchHandler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var result = name is null && !Request.Query.ContainsKey("name")
+            ? await handler.HandleAsync(cancellationToken)
+            : await searchHandler.HandleAsync(new GetTranslatorsByNameCommand(name ?? string.Empty), cancellationToken);
 
         if (!result.IsSuccess)
         {
@@ -29,14 +33,14 @@ public class TranslatorManagementController : ControllerBase
         return Ok(result.Value);
     }
 
-    [HttpGet("{name}")]
-    public async Task<ActionResult<List<TranslatorDto>>> GetTranslatorsByName(
-        string name,
-        [FromServices] GetTranslatorsByNameHandler handler,
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<TranslatorDto>> GetTranslator(
+        int id,
+        [FromServices] GetTranslatorByIdHandler handler,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(
-            new GetTranslatorsByNameCommand(name),
+            new GetTranslatorByIdCommand(id),
             cancellationToken);
 
         if (!result.IsSuccess)
@@ -62,8 +66,8 @@ public class TranslatorManagementController : ControllerBase
             return this.ToErrorResponse(result.Error!);
         }
 
-        return CreatedAtAction(nameof(GetTranslatorsByName),
-            new { name = result.Value!.Name },
+        return CreatedAtAction(nameof(GetTranslator),
+            new { id = result.Value!.Id },
             result.Value);
     }
 

@@ -9,7 +9,7 @@ public sealed class TranslationJob
 
     public int Id { get; private set; }
     public string CustomerName { get; private set; } = string.Empty;
-    public JobStatus Status { get; private set; }
+    public JobStatus Status { get; private set; } // TODO: can change status without assigned translator
     public string OriginalContent { get; private set; } = string.Empty;
     public string TranslatedContent { get; private set; } = string.Empty;
     public double Price { get; private set; }
@@ -44,10 +44,10 @@ public sealed class TranslationJob
         }
 
         return Result<TranslationJob>.Success(
-            new TranslationJob(customerName.Trim(), originalContent.Trim()));
+            new TranslationJob(customerName.Trim(), originalContent));
     }
 
-    public Result<TranslationJob> UpdateStatus(JobStatus newStatus)
+    public Result<TranslationJob> UpdateStatus(JobStatus newStatus) // TODO: can change status without assigned translator
     {
         var isValidTransition = (Status, newStatus) switch
         {

@@ -8,7 +8,7 @@ http://localhost:8080/swagger
 
 2. run Visual Studio without Docker:
 
-1.	Open TranslationManagement.sln in Visual Studio.
+1.	Open TranslationManagement.slnx in Visual Studio.
 2.	In Solution Explorer, right-click TranslationManagement.Api and choose Set as Startup Project.
 3.	Select TranslationManagement.Api.
 4.	F5

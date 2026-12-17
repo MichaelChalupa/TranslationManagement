@@ -26,13 +26,13 @@ public sealed class TranslationJobWorkflowTests
             .Returns(Task.CompletedTask);
         var handler = new CreateTranslationJobHandler(repository.Object, publisher.Object);
 
-        var result = await handler.HandleAsync(new("Northwind", "Translate this"), CancellationToken.None);
+        var result = await handler.HandleAsync(new("customer", "Translate this"), CancellationToken.None);
 
         Assert.Multiple(() =>
         {
             Assert.That(result.IsSuccess, Is.True);
             Assert.That(result.Value!.Id, Is.EqualTo(42));
-            Assert.That(addedJob!.CustomerName, Is.EqualTo("Northwind"));
+            Assert.That(addedJob!.CustomerName, Is.EqualTo("customer"));
             Assert.That(events, Is.EqualTo(new[] { "add", "save", "publish:42" }));
         });
         publisher.Verify(x => x.PublishAsync(42, CancellationToken.None), Times.Once);
@@ -83,7 +83,7 @@ public sealed class TranslationJobWorkflowTests
 
     private static TranslationJob CreateJob()
     {
-        var job = TranslationJob.CreateNew("Northwind", "Translate this").Value!;
+        var job = TranslationJob.CreateNew("customer", "Translate this").Value!;
         SetId(job, 7);
         return job;
     }

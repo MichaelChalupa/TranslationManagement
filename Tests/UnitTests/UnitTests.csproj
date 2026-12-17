@@ -22,6 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\TranslationManagement.Api\TranslationManagement.Api.csproj" />
     <ProjectReference Include="..\..\TranslationManagement.Application\TranslationManagement.Application.csproj" />
     <ProjectReference Include="..\..\TranslationManagement.Infrastructure\TranslationManagement.Infrastructure.csproj" />
   </ItemGroup>

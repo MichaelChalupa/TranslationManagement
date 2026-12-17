@@ -47,6 +47,7 @@ public class Startup
 
         services.AddScoped<CreateTranslatorHandler>();
         services.AddScoped<GetTranslatorsHandler>();
+        services.AddScoped<GetTranslatorByIdHandler>();
         services.AddScoped<GetTranslatorsByNameHandler>();
         services.AddScoped<UpdateTranslatorStatusHandler>();
         services.AddScoped<AssignTranslationJobHandler>();

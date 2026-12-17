@@ -124,7 +124,7 @@ public sealed class TranslatorJobAssignmentTests
 
     private static Translator CreateTranslator(int id, TranslatorStatus status)
     {
-        var translator = Translator.CreateApplicant("Ada Lovelace", 100m, "4111111111111111").Value!;
+        var translator = Translator.CreateApplicant("translator", 100m, "4111111111111111").Value!;
         translator.UpdateStatus(status);
         SetId(translator, id);
         return translator;

@@ -34,6 +34,7 @@ public sealed class AssignTranslationJobHandler
                 nameof(command.TranslatorId)));
         }
 
+        // TODO: Concurrent assignments can overwrite each other, use atomic conditional update
         var translationJob = await _translationJobs.GetByIdAsync(command.JobId, cancellationToken);
         if (translationJob is null)
         {
