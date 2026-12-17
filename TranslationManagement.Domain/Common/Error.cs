@@ -1,3 +1,15 @@
 namespace TranslationManagement.Domain.Common;
 
-public sealed record Error(string Field, string Message);
+public enum ErrorType
+{
+    Validation,
+    NotFound,
+    Conflict,
+    Failure
+}
+
+public sealed record Error(
+    string Code,
+    string Message,
+    ErrorType Type,
+    string? Field = null);

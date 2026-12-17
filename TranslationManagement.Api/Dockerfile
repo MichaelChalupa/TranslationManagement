@@ -6,9 +6,8 @@ EXPOSE 8080
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS build
 WORKDIR /src
-COPY ["TranslationManagement.Api/TranslationManagement.Api.csproj", "TranslationManagement.Api/"]
-RUN dotnet restore "TranslationManagement.Api/TranslationManagement.Api.csproj"
 COPY . .
+RUN dotnet restore "TranslationManagement.Api/TranslationManagement.Api.csproj"
 WORKDIR "/src/TranslationManagement.Api"
 RUN dotnet build "TranslationManagement.Api.csproj" -c Release -o /app/build
 

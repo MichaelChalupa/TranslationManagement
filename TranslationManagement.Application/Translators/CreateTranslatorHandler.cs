@@ -1,8 +1,8 @@
 ﻿using System;
-using TranslationManagement.Application.Translators.Abstractions;
+using TranslationManagement.Application.Translators.Common;
 using TranslationManagement.Application.Translators.DTO;
 using TranslationManagement.Domain.Common;
-using TranslationManagement.Domain.Model.Translator;
+using TranslationManagement.Domain.Model.Translators;
 
 namespace TranslationManagement.Application.Translators;
 
@@ -20,7 +20,7 @@ public sealed class CreateTranslatorHandler
         _translators = translators;
     }
 
-    public async Task<Result<TranslatorDto>> Handle(
+    public async Task<Result<TranslatorDto>> HandleAsync(
         CreateTranslatorCommand command,
         CancellationToken cancellationToken)
     {
@@ -31,7 +31,7 @@ public sealed class CreateTranslatorHandler
 
         if (!creationResult.IsSuccess)
         {
-            return Result<TranslatorDto>.ValidationFailure([.. creationResult.Errors]);
+            return Result<TranslatorDto>.Failure(creationResult.Error!);
         }
 
         var translator = creationResult.Value!;
@@ -39,10 +39,6 @@ public sealed class CreateTranslatorHandler
         await _translators.AddAsync(translator, cancellationToken);
         await _translators.SaveChangesAsync(cancellationToken);
 
-        return Result<TranslatorDto>.Success(new TranslatorDto(
-            translator.Id,
-            translator.Name,
-            translator.HourlyRate,
-            translator.Status));
+        return Result<TranslatorDto>.Success(translator.ToDto());
     }
 }

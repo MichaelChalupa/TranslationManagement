@@ -1,50 +1,51 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using TranslationManagement.Api.Controllers.Common;
 using TranslationManagement.Api.Requests;
 using TranslationManagement.Application.Translators;
 using TranslationManagement.Application.Translators.DTO;
-using TranslationManagement.Domain.Model.Translator;
 
 namespace TranslationManagement.Api.Controlers;
 
 [ApiController]
-[Route("api/TranslatorsManagement/[action]")]
+[Route("api/translators")]
 public class TranslatorManagementController : ControllerBase
 {
-    //private readonly ILogger<TranslatorManagementController> _logger;
-    //private AppDbContext _context;
-
-    //public TranslatorManagementController(IServiceScopeFactory scopeFactory, ILogger<TranslatorManagementController> logger)
-    //{
-    //    _context = scopeFactory.CreateScope().ServiceProvider.GetService<AppDbContext>();
-    //    _logger = logger;
-    //}
-
-    //[HttpGet]
-    //public TranslatorModel[] GetTranslators()
-    //{
-    //    return _context.Translators.ToArray();
-    //}
-
     [HttpGet]
-    public Task<ActionResult<TranslatorDto>> GetTranslatorsByName(string name)
+    public async Task<ActionResult<List<TranslatorDto>>> GetTranslators(
+        [FromServices] GetTranslatorsHandler handler,
+        CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
-        //return Task.FromResult(Ok(new TranslatorDto()));
+        var result = await handler.HandleAsync(cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return this.ToErrorResponse(result.Error!);
+        }
+
+        return Ok(result.Value);
     }
 
-    //[HttpPost]
-    //public bool AddTranslator(TranslatorModel translator)
-    //{
-    //    _context.Translators.Add(translator);
-    //    return _context.SaveChanges() > 0;
-    //}
+    [HttpGet("{name}")]
+    public async Task<ActionResult<List<TranslatorDto>>> GetTranslatorsByName(
+        string name,
+        [FromServices] GetTranslatorsByNameHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(
+            new GetTranslatorsByNameCommand(name),
+            cancellationToken);
 
+        if (!result.IsSuccess)
+        {
+            return this.ToErrorResponse(result.Error!);
+        }
+
+        return Ok(result.Value);
+    }
 
     [HttpPost]
     public async Task<ActionResult<TranslatorDto>> AddTranslator(
@@ -52,19 +53,13 @@ public class TranslatorManagementController : ControllerBase
         [FromServices] CreateTranslatorHandler handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.Handle(
+        var result = await handler.HandleAsync(
             new CreateTranslatorCommand(request.Name, request.HourlyRate, request.CreditCardNumber),
             cancellationToken);
         
         if (!result.IsSuccess)
         {
-            var errors = result.Errors
-                .GroupBy(error => error.Field)
-                .ToDictionary(
-                    group => group.Key,
-                    group => group.Select(error => error.Message).ToArray());
-
-            return ValidationProblem(new ValidationProblemDetails(errors));     
+            return this.ToErrorResponse(result.Error!);
         }
 
         return CreatedAtAction(nameof(GetTranslatorsByName),
@@ -72,19 +67,56 @@ public class TranslatorManagementController : ControllerBase
             result.Value);
     }
 
-    //[HttpPost]
-    //public string UpdateTranslatorStatus(int Translator, string newStatus = "")
-    //{
-    //    _logger.LogInformation("User status update request: " + newStatus + " for user " + Translator.ToString());
-    //    if (TranslatorStatuses.Where(status => status == newStatus).Count() == 0)
-    //    {
-    //        throw new ArgumentException("unknown status");
-    //    }
+    [HttpPut("{id}/status")]
+    public async Task<ActionResult<TranslatorDto>> UpdateTranslatorStatus(
+        int id,
+        UpdateTranslatorStatusRequest request,
+        [FromServices] UpdateTranslatorStatusHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(
+            new UpdateTranslatorStatusCommand(id, request.Status),
+            cancellationToken);
 
-    //    var job = _context.Translators.Single(j => j.Id == Translator);
-    //    job.Status = newStatus;
-    //    _context.SaveChanges();
+        if (!result.IsSuccess)
+        {
+            return this.ToErrorResponse(result.Error!);
+        }
 
-    //    return "updated";
-    //}
+        return Ok(result.Value);
+    }
+
+    [HttpGet("{id:int}/jobs")]
+    public async Task<ActionResult<IReadOnlyList<AssignedTranslationJobDto>>> GetTranslatorJobs(
+        int id,
+        [FromServices] GetTranslatorJobsHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(
+            new GetTranslatorJobsCommand(id),
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return this.ToErrorResponse(result.Error!);
+        }
+        return Ok(result.Value);
+    }
+
+    [HttpPut("{translatorId:int}/jobs/{jobId:int}")]
+    public async Task<ActionResult<AssignedTranslationJobDto>> AssignJobToTranslator(
+        int translatorId,
+        int jobId,
+        [FromServices] AssignTranslationJobHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(
+            new AssignTranslationJobCommand(translatorId, jobId),
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return this.ToErrorResponse(result.Error!);
+        }
+
+        return Ok(result.Value);
+    }
 }

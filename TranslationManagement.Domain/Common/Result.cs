@@ -3,23 +3,22 @@ namespace TranslationManagement.Domain.Common;
 public sealed class Result<T>
 {
     public T? Value { get; }
-    public IReadOnlyList<Error> Errors { get; }
-    public bool IsSuccess => Errors.Count == 0;
+    public Error? Error { get; }
+    public bool IsSuccess => Error is null;
 
     private Result(T value)
     {
         Value = value;
-        Errors = [];
+        Error = null;
     }
 
-    private Result(IReadOnlyList<Error> errors)
+    private Result(Error error)
     {
         Value = default;
-        Errors = errors;
+        Error = error;
     }
 
     public static Result<T> Success(T value) => new(value);
 
-    public static Result<T> ValidationFailure(
-        params Error[] errors) => new(errors);
+    public static Result<T> Failure(Error error) => new(error);
 }

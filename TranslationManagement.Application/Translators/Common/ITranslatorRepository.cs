@@ -1,6 +1,6 @@
-﻿using TranslationManagement.Domain.Model.Translator;
+using TranslationManagement.Domain.Model.Translators;
 
-namespace TranslationManagement.Application.Translators.Abstractions;
+namespace TranslationManagement.Application.Translators.Common;
 
 public interface ITranslatorRepository
 {
@@ -9,6 +9,10 @@ public interface ITranslatorRepository
         CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Translator>> GetAllAsync(
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Translator>> GetByNameAsync(
+        string name,
         CancellationToken cancellationToken);
 
     Task AddAsync(

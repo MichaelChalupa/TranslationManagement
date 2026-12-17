@@ -1,0 +1,14 @@
+1. run from Docker
+
+docker build -f .\TranslationManagement.Api\Dockerfile -t translationmanagement-api .
+docker run --rm --name translationmanagement-api -p 8080:8080 translationmanagement-api
+
+http://localhost:8080/swagger
+
+
+2. run Visual Studio without Docker:
+
+1.	Open TranslationManagement.sln in Visual Studio.
+2.	In Solution Explorer, right-click TranslationManagement.Api and choose Set as Startup Project.
+3.	Select TranslationManagement.Api.
+4.	F5

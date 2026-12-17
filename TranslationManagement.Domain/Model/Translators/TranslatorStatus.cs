@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace TranslationManagement.Domain.Model.Translator;
+namespace TranslationManagement.Domain.Model.Translators;
 
 public enum TranslatorStatus
 {

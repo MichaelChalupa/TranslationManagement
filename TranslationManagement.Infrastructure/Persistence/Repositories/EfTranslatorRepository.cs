@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using TranslationManagement.Application.Translators.Abstractions;
-using TranslationManagement.Domain.Model.Translator;
+using TranslationManagement.Application.Translators.Common;
+using TranslationManagement.Domain.Model.Translators;
 
 namespace TranslationManagement.Infrastructure.Persistence.Repositories;
 
@@ -28,7 +28,18 @@ public sealed class EfTranslatorRepository : ITranslatorRepository
         return await _dbContext.Translators
             .AsNoTracking()
             .OrderBy(translator => translator.Name)
-            .ToListAsync(cancellationToken); //TODO: continuation token
+            .ToListAsync(cancellationToken); //TODO: consider continuation token
+    }
+
+    public async Task<IReadOnlyList<Translator>> GetByNameAsync(
+        string name,
+        CancellationToken cancellationToken)
+    {
+        return await _dbContext.Translators
+            .AsNoTracking()
+            .Where(translator => translator.Name == name) // TODO: consider case insensitive comparison, needs indexing
+            .OrderBy(translator => translator.Name)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task AddAsync(
