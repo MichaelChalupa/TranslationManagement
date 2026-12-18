@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
 using TranslationManagement.Api.Services;
+using TranslationManagement.Api.Middleware;
 using TranslationManagement.Application.TranslationJobs;
 using TranslationManagement.Application.TranslationJobs.Abstractions;
 using TranslationManagement.Application.TranslationJobs.FileParsing;
@@ -67,6 +68,8 @@ public class Startup
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
+        app.UseExceptionHandler(errorApp => errorApp.Run(GlobalExceptionHandler.HandleAsync));
+
         app.UseSwagger();
         app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "TranslationManagement.Api v1"));
 
